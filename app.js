@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -12,10 +11,14 @@
     appearance: "original"
   };
 
-  const settings = {
-    ...defaults,
-    ...JSON.parse(localStorage.getItem("shked-settings") || "{}")
-  };
+  let settings = { ...defaults };
+
+  try {
+    settings = {
+      ...defaults,
+      ...JSON.parse(localStorage.getItem("shked-settings") || "{}")
+    };
+  } catch (e) {}
 
   let profileTab = "Публикации";
   let bannerURL = "";
@@ -39,46 +42,215 @@
   }
 
   const extraStyles = document.createElement("style");
+
   extraStyles.textContent = `
-    .page-title {font-size:25px;font-weight:800;margin:8px 0 22px}
-    .panel {background:var(--surface);border:1px solid var(--line);
-      border-radius:18px;padding:17px;margin:12px 0}
-    .muted {color:var(--muted)}
-    .setting-row {display:flex;align-items:center;justify-content:space-between;
-      gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-    .setting-row:last-child {border:0}
-    .choice {border:1px solid var(--line);border-radius:13px;
-      padding:10px 13px;background:#202027;color:white}
-    .choice.selected {border-color:var(--accent);color:var(--accent)}
-    .profile-head {text-align:center;padding:20px 10px}
-    .profile-head.layout-b {display:flex;flex-direction:row-reverse;
-      align-items:center;justify-content:space-between;text-align:left}
-    .avatar {width:92px;height:92px;border-radius:50%;object-fit:cover;
-      background:var(--accent-soft);border:2px solid var(--accent)}
-    .layout-b .avatar {width:70px;height:70px}
-    .stats {display:flex;justify-content:space-around;gap:8px;margin-top:18px}
-    .stats strong {display:block;font-size:18px}
-    .profile-tabs {display:flex;gap:7px;overflow-x:auto;padding:12px 0}
-    .video-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
-    .video-tile {aspect-ratio:3/4;background:linear-gradient(145deg,
-      #252530,var(--accent-soft));display:grid;place-items:center;
-      color:#fff;font-size:25px}
-    .banner {height:155px;margin:-22px -16px 0;
-      background-position:center;background-size:cover;
+    .page-title {
+      font-size:25px;
+      font-weight:800;
+      margin:8px 0 22px;
+    }
+
+    .panel {
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:17px;
+      margin:12px 0;
+    }
+
+    .muted { color:var(--muted); }
+
+    .setting-row {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 0;
+      border-bottom:1px solid var(--line);
+    }
+
+    .setting-row:last-child { border:0; }
+
+    .choice {
+      border:1px solid var(--line);
+      border-radius:13px;
+      padding:10px 13px;
+      background:#202027;
+      color:white;
+    }
+
+    .choice.selected {
+      border-color:var(--accent);
+      color:var(--accent);
+    }
+
+    .profile-head {
+      text-align:center;
+      padding:20px 10px;
+    }
+
+    .profile-head.layout-b {
+      display:flex;
+      flex-direction:row-reverse;
+      align-items:center;
+      justify-content:space-between;
+      text-align:left;
+      flex-wrap:wrap;
+    }
+
+    .avatar {
+      width:92px;
+      height:92px;
+      border-radius:50%;
+      object-fit:cover;
+      background:var(--accent-soft);
+      border:2px solid var(--accent);
+      flex-shrink:0;
+    }
+
+    .layout-b .avatar {
+      width:70px;
+      height:70px;
+    }
+
+    .stats {
+      display:flex;
+      justify-content:space-around;
+      gap:8px;
+      margin-top:12px;
+      width:100%;
+    }
+
+    .stats strong {
+      display:block;
+      font-size:15px;
+    }
+
+    .stats small {
+      font-size:11px;
+    }
+
+    .profile-tabs {
+      display:flex;
+      gap:7px;
+      overflow-x:auto;
+      padding:12px 0;
+    }
+
+    .video-grid {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:3px;
+    }
+
+    .video-tile {
+      aspect-ratio:3/4;
+      background:linear-gradient(145deg,#252530,var(--accent-soft));
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-size:25px;
+    }
+
+    .banner {
+      height:155px;
+      margin:-22px -16px 0;
+      background-position:center;
+      background-size:cover;
       -webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent 100%);
-      mask-image:linear-gradient(to bottom,#000 35%,transparent 100%)}
-    .action {width:100%;border:0;border-radius:14px;padding:14px;
-      background:var(--accent-soft);color:var(--text);font-weight:700}
-    .settings-overlay {position:fixed;inset:0;z-index:50;
-      background:rgba(0,0,0,.72);display:flex;align-items:flex-end}
-    .settings-sheet {width:100%;max-height:88dvh;overflow:auto;
-      background:var(--bg);border:1px solid var(--line);
-      border-radius:24px 24px 0 0;padding:22px 18px calc(25px + env(safe-area-inset-bottom))}
-    .settings-sheet h2 {margin-top:0}
-    .banner-preview {height:90px;border-radius:14px;background:#222 center/cover}
-    .glass-mode .panel {background:rgba(35,32,43,.5);
-      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+      mask-image:linear-gradient(to bottom,#000 35%,transparent 100%);
+    }
+
+    .action {
+      width:100%;
+      border:0;
+      border-radius:14px;
+      padding:14px;
+      background:var(--accent-soft);
+      color:var(--text);
+      font-weight:700;
+    }
+
+    .settings-overlay {
+      position:fixed;
+      inset:0;
+      z-index:50;
+      background:rgba(0,0,0,.72);
+      display:flex;
+      align-items:flex-end;
+    }
+
+    .settings-sheet {
+      width:100%;
+      max-height:88dvh;
+      overflow:auto;
+      background:var(--bg);
+      border:1px solid var(--line);
+      border-radius:24px 24px 0 0;
+      padding:22px 18px calc(25px + env(safe-area-inset-bottom));
+    }
+
+    .settings-sheet h2 { margin-top:0; }
+
+    .banner-preview {
+      height:90px;
+      border-radius:14px;
+      background:#222 center/cover;
+    }
+
+    /* Полноценное стеклянное оформление */
+
+    .glass-mode {
+      background:
+        radial-gradient(ellipse at top,rgba(130,110,180,.15),transparent 65%),
+        var(--bg);
+    }
+
+    .glass-mode .topbar,
+    .glass-mode .panel,
+    .glass-mode .settings-sheet,
+    .glass-mode .banner-preview {
+      background:rgba(35,32,43,.48);
+      backdrop-filter:blur(22px);
+      -webkit-backdrop-filter:blur(22px);
+      border:1px solid rgba(255,255,255,.13);
+      box-shadow:0 8px 30px rgba(0,0,0,.12);
+    }
+
+    .glass-mode .choice {
+      background:rgba(255,255,255,.09);
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      border-color:rgba(255,255,255,.15);
+    }
+
+    .glass-mode .action {
+      background:rgba(255,255,255,.12);
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,.15);
+    }
+
+    .glass-mode .avatar {
+      background:rgba(255,255,255,.08);
+      border-color:rgba(255,255,255,.35);
+      backdrop-filter:blur(12px);
+    }
+
+    .glass-mode .video-tile {
+      border:1px solid rgba(255,255,255,.1);
+    }
+
+    .glass-mode .settings-sheet {
+      background:rgba(20,19,27,.88);
+    }
+
+    .glass-mode .bottom-nav {
+      backdrop-filter:blur(24px);
+      -webkit-backdrop-filter:blur(24px);
+    }
   `;
+
   document.head.appendChild(extraStyles);
 
   function renderHome() {
@@ -101,8 +273,10 @@
         <div class="panel">
           <div style="display:flex;gap:13px;align-items:center">
             <div style="font-size:25px">${["♡","💬","↗","＋"][i]}</div>
-            <div><strong>${item}</strong>
-            <div class="muted" style="font-size:13px">Пример уведомления</div></div>
+            <div>
+              <strong>${item}</strong>
+              <div class="muted" style="font-size:13px">Пример уведомления</div>
+            </div>
           </div>
         </div>`).join("")}`;
   }
@@ -128,19 +302,24 @@
           <h2 style="margin:8px 0">Мой профиль</h2>
           <p class="muted">@shkedtok</p>
         </div>
-        <div class="avatar" style="display:grid;place-items:center;font-size:35px">♡</div>
+
+        <div class="avatar" aria-label="Место для фотографии профиля"></div>
+
         <div class="stats">
           <div><strong>12</strong><small class="muted">Подписки</small></div>
           <div><strong>128</strong><small class="muted">Подписчики</small></div>
           <div><strong>1,2K</strong><small class="muted">Лайки</small></div>
         </div>
       </div>
+
       <div class="profile-tabs">
         ${tabs.map(t=>`<button class="choice ${profileTab===t?"selected":""}" data-profile-tab="${t}">${t}</button>`).join("")}
       </div>
+
       <div class="video-grid">
-        ${Array.from({length:9},(_,i)=>`<div class="video-tile">▶</div>`).join("")}
+        ${Array.from({length:9},()=>`<div class="video-tile">▶</div>`).join("")}
       </div>
+
       <p class="muted" style="font-size:12px;text-align:center">Демонстрационные публикации</p>`;
 
     screen.querySelectorAll("[data-profile-tab]").forEach(button => {
@@ -221,46 +400,72 @@
             <button class="choice ${settings.appearance==="glass"?"selected":""}" data-appearance="glass">Стеклянное</button>
           </div>
         </div>
+
         <p class="muted" style="font-size:12px">Настройки сохраняются на этом устройстве.</p>
       </section>`;
 
     document.body.appendChild(overlay);
 
     $("#close-settings").onclick = () => overlay.remove();
+
     overlay.addEventListener("click", e => {
       if (e.target === overlay) overlay.remove();
     });
 
     overlay.querySelectorAll("[data-profile]").forEach(b => {
-      b.onclick = () => { settings.profile=b.dataset.profile; saveSettings(); openSettingsRefresh(); };
+      b.onclick = () => {
+        settings.profile = b.dataset.profile;
+        saveSettings();
+        openSettingsRefresh();
+      };
     });
+
     overlay.querySelectorAll("[data-nav]").forEach(b => {
-      b.onclick = () => { settings.nav=b.dataset.nav; saveSettings(); openSettingsRefresh(); };
+      b.onclick = () => {
+        settings.nav = b.dataset.nav;
+        saveSettings();
+        openSettingsRefresh();
+      };
     });
+
     overlay.querySelectorAll("[data-theme]").forEach(b => {
-      b.onclick = () => { settings.theme=b.dataset.theme; saveSettings(); openSettingsRefresh(); };
+      b.onclick = () => {
+        settings.theme = b.dataset.theme;
+        saveSettings();
+        openSettingsRefresh();
+      };
     });
+
     overlay.querySelectorAll("[data-appearance]").forEach(b => {
-      b.onclick = () => { settings.appearance=b.dataset.appearance; saveSettings(); openSettingsRefresh(); };
+      b.onclick = () => {
+        settings.appearance = b.dataset.appearance;
+        saveSettings();
+        openSettingsRefresh();
+      };
     });
 
     $("#banner-file").onchange = e => {
       const file = e.target.files[0];
       if (!file) return;
+
       if (!file.type.startsWith("image/")) {
         alert("Выбери изображение.");
         return;
       }
+
       if (file.size > 4 * 1024 * 1024) {
         alert("Пока выбери фото размером до 4 МБ.");
         return;
       }
+
       const reader = new FileReader();
+
       reader.onload = () => {
         bannerURL = reader.result;
         localStorage.setItem("shked-banner", bannerURL);
         $("#banner-preview").style.backgroundImage = `url("${bannerURL}")`;
       };
+
       reader.readAsDataURL(file);
     };
 
@@ -283,6 +488,7 @@
   $("#open-settings")?.addEventListener("click", openSettings);
 
   bannerURL = localStorage.getItem("shked-banner") || "";
+
   applySettings();
   renderPage("home");
 })();
